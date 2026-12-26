@@ -10,7 +10,7 @@ NF_DIST="${NF_DIST:-$NF_ROOT/dist}"
 NF_APP_NAME="NotFinder"
 NF_BIN_NAME="notfinder"
 NF_BUNDLE_ID="io.github.pendelinp.notfinder"
-NF_MIN_MACOS="12.0"
+NF_MIN_MACOS="10.15"
 
 log()  { printf '==> %s\n' "$*" >&2; }
 warn() { printf 'warning: %s\n' "$*" >&2; }

@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 use objc2::rc::{autoreleasepool, Retained};
 use objc2::runtime::{AnyClass, AnyObject};
-use objc2::{msg_send, AllocAnyThread, MainThreadMarker};
+use objc2::{msg_send, sel, AllocAnyThread, MainThreadMarker};
 use objc2_app_kit::{NSSharingServicePicker, NSView, NSWorkspace, NSWorkspaceOpenConfiguration};
 use objc2_foundation::{NSArray, NSPoint, NSRect, NSRectEdge, NSSize, NSString, NSURL};
 
@@ -19,9 +19,26 @@ use crate::files::{file_url, url_path};
 /// At most this many apps in the Open With submenu.
 pub const MAX_APPS: usize = 16;
 
-// UTType lives in UniformTypeIdentifiers; make sure it is loaded.
-#[link(name = "UniformTypeIdentifiers", kind = "framework")]
-extern "C" {}
+// `-[NSWorkspace URLsForApplicationsToOpenURL:]` needs macOS 12; this
+// LaunchServices call does the same and exists on Catalina.
+#[link(name = "CoreServices", kind = "framework")]
+extern "C" {
+    fn LSCopyApplicationURLsForURL(url: *const c_void, roles: u32) -> *mut NSArray<NSURL>;
+}
+
+/// `kLSRolesAll`.
+const LS_ROLES_ALL: u32 = u32::MAX;
+
+/// Every app LaunchServices offers for `url`.
+fn apps_for_url(url: &NSURL) -> Vec<PathBuf> {
+    let url: *const NSURL = url;
+    // SAFETY: NSURL is toll-free bridged to CFURL; the result is a +1
+    // CFArray of CFURLs (toll-free bridged to NSArray<NSURL>) or NULL.
+    let urls = unsafe {
+        Retained::from_raw(LSCopyApplicationURLsForURL(url.cast(), LS_ROLES_ALL))
+    };
+    urls.map(|u| paths(&u)).unwrap_or_default()
+}
 
 /// One application in the Open With submenu.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -82,7 +99,7 @@ pub fn apps_for(path: &Path, looks_like_text: impl FnOnce() -> bool) -> Vec<AppC
         let default = workspace
             .URLForApplicationToOpenURL(&url)
             .and_then(|u| url_path(&u));
-        let apps = paths(&workspace.URLsForApplicationsToOpenURL(&url));
+        let apps = apps_for_url(&url);
         if !apps.is_empty() {
             return choose_apps(apps, default.as_deref());
         }
@@ -94,6 +111,13 @@ pub fn apps_for(path: &Path, looks_like_text: impl FnOnce() -> bool) -> Vec<AppC
 }
 
 fn plain_text_apps(workspace: &NSWorkspace) -> Vec<PathBuf> {
+    // Both checks fail before macOS 12, where there is no text fallback.
+    let supported: bool = unsafe {
+        msg_send![workspace, respondsToSelector: sel!(URLsForApplicationsToOpenContentType:)]
+    };
+    if !supported {
+        return Vec::new();
+    }
     let Some(class) = AnyClass::get(c"UTType") else {
         return Vec::new();
     };

@@ -657,6 +657,7 @@ fn update_card(cx: &App) -> AnyElement {
     };
     let control = div().flex().flex_row().items_center().gap(px(10.));
     let control = match status {
+        _ if !updater::ENABLED => control.child(text("Updates are off in this build.".into())),
         Status::Idle => control.child(check("settings-update-check", "Check for Updates")),
         Status::Checking => control.child(text("Checking…".into())),
         Status::UpToDate => control
@@ -690,8 +691,7 @@ fn update_card(cx: &App) -> AnyElement {
     };
     let rows = vec![row(
         version::version_line(),
-        "Checks GitHub for a newer release and installs it in place: the app replaces \
-         itself and relaunches.",
+        "Catalina build: the official releases need macOS 12 or later.",
         control,
         theme,
     )

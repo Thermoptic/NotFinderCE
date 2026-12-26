@@ -1,0 +1,67 @@
+# Builds NotFinder.app for macOS 10.15 Catalina (Intel only, ad-hoc signed)
+# and uploads it as a workflow artifact. Nothing is released.
+name: Catalina build
+
+on:
+  push:
+    branches: [catalina]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  MACOSX_DEPLOYMENT_TARGET: "10.15"
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - name: cargo fmt
+        run: cargo fmt --all --check
+
+      - name: Test the macOS bindings
+        run: cargo test --locked -p nf-macos
+
+      - name: Build
+        run: cargo build --release --locked -p notfinder
+
+      - name: Assemble NotFinder.app
+        env:
+          NOTFINDER_UNIVERSAL: "0"
+        run: ./packaging/make_app.sh
+
+      - name: Check what the binaries require
+        run: |
+          fail=0
+          for bin in dist/NotFinder.app/Contents/MacOS/*; do
+            echo "== $bin ($(lipo -archs "$bin"))"
+            xcrun vtool -show-build "$bin" | grep -E 'minos|version' || true
+            otool -L "$bin"
+            # Not present on Catalina: a strong link stops the app at launch.
+            if otool -l "$bin" | grep -A2 'cmd LC_LOAD_DYLIB' |
+              grep -E 'UniformTypeIdentifiers|ScreenCaptureKit'; then
+              echo "::error::$bin links a framework Catalina does not have"
+              fail=1
+            fi
+          done
+          exit "$fail"
+
+      - name: Zip
+        run: cd dist && ditto -c -k --norsrc --keepParent NotFinder.app NotFinder-catalina.zip
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: NotFinder-catalina
+          path: dist/NotFinder-catalina.zip
+          if-no-files-found: error

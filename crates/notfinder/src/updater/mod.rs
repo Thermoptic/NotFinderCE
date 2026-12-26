@@ -21,6 +21,10 @@ use gpui::{App, Global};
 
 pub use github::Release;
 
+/// Off in the Catalina build: upstream releases need macOS 12, so
+/// installing one would leave an app that doesn't start.
+pub const ENABLED: bool = false;
+
 /// What Settings › Software Update shows (spec 34 §4.7).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub enum Status {
@@ -120,6 +124,9 @@ fn dismissed_file() -> std::path::PathBuf {
 /// progress and failures and shows the update toast even for a dismissed
 /// version; the automatic one is silent unless it finds something new.
 pub fn check(manual: bool, cx: &mut App) {
+    if !ENABLED {
+        return;
+    }
     if matches!(status(cx), Status::Checking | Status::Installing(_)) {
         return;
     }
