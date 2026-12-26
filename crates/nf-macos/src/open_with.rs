@@ -34,9 +34,7 @@ fn apps_for_url(url: &NSURL) -> Vec<PathBuf> {
     let url: *const NSURL = url;
     // SAFETY: NSURL is toll-free bridged to CFURL; the result is a +1
     // CFArray of CFURLs (toll-free bridged to NSArray<NSURL>) or NULL.
-    let urls = unsafe {
-        Retained::from_raw(LSCopyApplicationURLsForURL(url.cast(), LS_ROLES_ALL))
-    };
+    let urls = unsafe { Retained::from_raw(LSCopyApplicationURLsForURL(url.cast(), LS_ROLES_ALL)) };
     urls.map(|u| paths(&u)).unwrap_or_default()
 }
 
