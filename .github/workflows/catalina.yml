@@ -17,7 +17,7 @@ env:
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
@@ -25,6 +25,7 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
+          targets: x86_64-apple-darwin
           components: rustfmt
 
       - name: cargo fmt
@@ -34,7 +35,11 @@ jobs:
         run: cargo test --locked -p nf-macos
 
       - name: Build
-        run: cargo build --release --locked -p notfinder
+        run: |
+          cargo build --release --locked -p notfinder --target x86_64-apple-darwin
+          # make_app.sh takes the host build from target/release.
+          mkdir -p target/release
+          cp target/x86_64-apple-darwin/release/notfinder target/release/
 
       - name: Assemble NotFinder.app
         env:
