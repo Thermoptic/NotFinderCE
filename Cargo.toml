@@ -95,6 +95,9 @@ security-framework = "3"
 # vendor/README.md. Drop this once gpui or nusb relaxes its requirement.
 [patch.crates-io]
 nusb = { path = "vendor/nusb" }
+# Links Quartz instead of QuickLookUI, which has no framework of its own before
+# macOS 12; see vendor/README.md.
+objc2-quick-look-ui = { path = "vendor/objc2-quick-look-ui" }
 
 [profile.dev]
 opt-level = 0

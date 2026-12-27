@@ -39,3 +39,14 @@ Notes:
   0.10.1 or newer, or nusb allows 0.10.0.
 * To update: extract the new release's `.crate` file here, make the same
   one-line change, and keep the version mtp-rs accepts.
+
+## objc2-quick-look-ui 0.3.2
+
+`vendor/objc2-quick-look-ui` is the published
+[objc2-quick-look-ui](https://crates.io/crates/objc2-quick-look-ui) 0.3.2 crate
+(MIT OR Zlib OR Apache-2.0) with **one** change, in `src/generated/mod.rs`: it
+links the `Quartz` framework instead of `QuickLookUI`.
+
+Why: the macOS SDKs up to 11.3, and Catalina itself, have no top-level
+`QuickLookUI.framework`; it only exists inside `Quartz.framework`, which
+re-exports it. Linking `QuickLookUI` fails there ("framework not found").
