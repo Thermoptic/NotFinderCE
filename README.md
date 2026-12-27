@@ -1,3 +1,56 @@
+# NotFinder for macOS Catalina
+
+This is a fork of [NotFinder](https://github.com/PendelinP/NotFinder) by
+PendelinP (MIT). The goal was to port it to **macOS Catalina (10.15)**; the
+original requires macOS 12 or later.
+
+**It works.** The app builds and runs on a MacBook Pro with Catalina, and
+everything I tested passed.
+
+## How it went
+
+* Lowered the minimum macOS version to 10.15.
+* Rebuilt "Open With" on a system call that Catalina has.
+* Linked Quick Look through the `Quartz` framework. The first build failed
+  because Catalina has no separate `QuickLookUI` framework.
+* Moved the window buttons, which were clipped by Catalina's shorter title bar.
+* Added **Toggle Full Screen** (Window menu, ⌃⌘F), since there was no way out
+  of full screen.
+* Turned off the built-in updater, because official releases need macOS 12.
+
+## Tested
+
+* Window: full screen, resizing, minimize, maximize, settings
+* Preview (images, PDF, text, video) and "Open With"
+* Copy, rename, move, undo, Trash, dragging files out of the app
+* List, icon, column and gallery views, tabs, split panes
+* Search, filtering, hidden files
+
+Not everything in the app has been tested. "Remove Background" needs macOS 14
+and is not available on Catalina.
+
+## Build
+
+Needs the Xcode Command Line Tools and [Rust](https://rustup.rs).
+
+```sh
+git clone -b catalina https://github.com/Thermoptic/NotFinderCE.git
+cd NotFinderCE
+export MACOSX_DEPLOYMENT_TARGET=10.15
+cargo build --release --locked
+NOTFINDER_UNIVERSAL=0 ./packaging/make_app.sh
+open dist/NotFinder.app
+```
+
+I will continue working on this version.
+
+---
+
+*Below is the original README. Its downloads, Homebrew command and system
+requirements apply to the original NotFinder, not to this Catalina version.*
+
+---
+
 <div align="center">
 
 <img src="assets/logo.png" width="128" alt="NotFinder logo" />
