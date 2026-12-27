@@ -21,5 +21,7 @@ actions!(
         Minimize,
         /// Zoom the window.
         Zoom,
+        /// Enter or leave full screen (⌃⌘F).
+        ToggleFullScreen,
     ]
 );

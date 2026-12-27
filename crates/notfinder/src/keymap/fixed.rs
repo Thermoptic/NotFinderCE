@@ -41,6 +41,7 @@ pub fn fixed_bindings(return_opens: bool) -> Vec<FixedKey> {
         key("cmd-h", None, app::Hide),
         key("alt-cmd-h", None, app::HideOthers),
         key("cmd-m", None, app::Minimize),
+        key("ctrl-cmd-f", None, app::ToggleFullScreen),
         // Safari/Finder-style tab switching, in addition to ⌃⇥ / ⌃⇧⇥.
         key("cmd-}", BROWSER, tabs::NextTab),
         key("cmd-{", BROWSER, tabs::PreviousTab),

@@ -26,7 +26,7 @@ pub fn open_main_window(location: impl Into<Option<TabLocation>>, cx: &mut App) 
             title: Some("NotFinder".into()),
             appears_transparent: true,
             // Centered vertically in the 34 px title strip.
-            traffic_light_position: Some(point(px(12.), px(11.))),
+            traffic_light_position: Some(point(px(12.), px(5.))),
         }),
         focus: true,
         show: true,

@@ -280,4 +280,7 @@ fn register_window(element: Stateful<Div>, cx: &mut Context<Workspace>) -> State
         }))
         .on_action(cx.listener(|_, _: &app::Minimize, window, _| window.minimize_window()))
         .on_action(cx.listener(|_, _: &app::Zoom, window, _| window.zoom_window()))
+        .on_action(
+            cx.listener(|_, _: &app::ToggleFullScreen, window, _| window.toggle_fullscreen()),
+        )
 }

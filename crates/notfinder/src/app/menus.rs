@@ -164,6 +164,7 @@ fn window_menu() -> Menu {
         items: vec![
             MenuItem::action("Minimize", app::Minimize),
             MenuItem::action("Zoom", app::Zoom),
+            MenuItem::action("Toggle Full Screen", app::ToggleFullScreen),
             MenuItem::separator(),
             MenuItem::action("Show Next Tab", tabs::NextTab),
             MenuItem::action("Show Previous Tab", tabs::PreviousTab),
